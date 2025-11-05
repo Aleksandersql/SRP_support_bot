@@ -9,23 +9,15 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from redis.asyncio import Redis
 
-from src.config.settings import config
-from src.database.session import db_manager
-from src.handlers import start, auth, chat, admin, common
-from src.middlewares.auth import AuthMiddleware
-from src.middlewares.db import DbSessionMiddleware
-from src.middlewares.throttling import ThrottlingMiddleware
+# Упрощенные импорты благодаря __init__.py
+from src.config import config
+from src.database import db_manager
+from src.handlers import routers
+from src.middlewares import DbSessionMiddleware, AuthMiddleware, ThrottlingMiddleware
+from src.utils.logger import setup_logging
 
 # Настройка логирования
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    handlers=[
-        logging.StreamHandler(sys.stdout),
-        logging.FileHandler("bot.log", encoding="utf-8")
-    ]
-)
-logger = logging.getLogger(__name__)
+logger = setup_logging()
 
 
 @asynccontextmanager
@@ -38,7 +30,7 @@ async def lifespan(dp: Dispatcher):
     await db_manager.init()
 
     # Тестирование подключения к GigaChat
-    from src.services.gigachat import GigaChatService
+    from src.services import GigaChatService
     giga_service = GigaChatService()
     if await giga_service.test_connection():
         logger.info("✅ GigaChat connection: OK")
@@ -73,18 +65,7 @@ async def main():
     dp.message.middleware(AuthMiddleware())
     dp.message.middleware(ThrottlingMiddleware())
 
-    # Подключение роутеров
-    routers = [
-        start.router,
-        auth.router,
-        chat.router,
-        common.router,
-    ]
-
-    # Добавляем админские роутеры только если есть админы
-    if config.bot.admin_ids:
-        routers.append(admin.router)
-
+    # Подключение роутеров (теперь одним списком)
     for router in routers:
         dp.include_router(router)
 
