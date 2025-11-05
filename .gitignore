@@ -1,0 +1,7 @@
+.env
+.env.production
+logs/
+backups/
+src/kb_data/vector_db/
+*.log
+__pycache__/

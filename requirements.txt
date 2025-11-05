@@ -1,0 +1,30 @@
+# Фреймворк для Telegram бота
+aiogram==3.10.0
+
+# Работа с GigaChat API
+gigachat==0.1.10
+
+# База данных и ORM
+sqlalchemy==2.0.23
+asyncpg==0.29.0
+alembic==1.13.0
+
+# Векторная база знаний и эмбеддинги
+chromadb==0.4.22
+sentence-transformers==3.0.1
+langchain==0.1.14
+pypdf==4.1.0
+
+# Прочие утилиты
+python-dotenv==1.0.1
+aiohttp==3.9.1
+redis==5.0.6
+
+# Для работы с PDF (в init_knowledge_base.py)
+pypdf2==3.0.1
+# или
+pdfplumber==0.10.3
+python-docx==1.1.0
+
+# Для JSON логирования (в logger.py)
+python-json-logger==2.0.7
